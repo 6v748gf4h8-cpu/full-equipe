@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full Équipe – Version simple</title>
+<meta name="claude:search" content="Jeu de cartes numérique très simple sur le management : à chaque manche un problème d'équipe apparaît avec une posture idéale (Leader, Coach, Pilote, Agile). Chaque joueur joue une carte solution, la meilleure remporte le problème. Un ou plusieurs joueurs sur le même écran, ou contre l'ordinateur. Interface colorée en français.">
+<style>
+*{box-sizing:border-box}
+:root{--navy:#1F2A44;--cream:#FFF9F0;--orange:#F08C2E;--red:#BC3A2A;--teal:#4A9D94;--yellow:#FBC224}
+body{margin:0;background:var(--cream);color:var(--navy);font-family:'Nunito Sans',Arial,sans-serif;font-size:16px}
+h1,h2,h3{font-family:'Nunito',Arial,sans-serif;margin:0}
+.bars{display:flex;height:8px}.bars i{flex:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;flex-wrap:wrap}
+header h1{font-size:26px}.sub{color:#A8431A;font-weight:700;font-size:13px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--navy);color:var(--cream)}
+button:disabled{opacity:.35;cursor:not-allowed}button.alt{background:#E0E4EF;color:var(--navy)}button.ok{background:var(--teal)}button.go{background:var(--orange);color:var(--navy);font-size:18px}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid #E0E4EF;background:#fff}
+.opts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.opts label{font-size:14px}
+main{display:grid;grid-template-columns:1fr 310px;gap:14px;padding:0 18px 24px}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 #EFE4D2;margin-bottom:10px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:700px){.how{grid-template-columns:1fr 1fr}}
+.how div{background:#FFF1DE;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3}
+.how b{display:block;font-family:'Nunito',Arial;font-size:15px}
+.prob{border-radius:16px;padding:14px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.prob .fam{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.prob .kw{font-family:'Nunito',Arial;font-weight:800;font-size:28px;line-height:1.1}
+.prob .ds{font-size:16px;color:#1F2A44}
+.ideal{margin-left:auto;text-align:center;background:#fff;border-radius:14px;padding:8px 14px;min-width:150px}
+.ideal .sy{font-size:38px;line-height:1}.ideal b{display:block;font-family:'Nunito',Arial}
+.ideal small{display:block;font-size:12px;color:#445}
+.players{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.pl{flex:1;min-width:140px;border-radius:14px;padding:8px 10px;background:#fff;border:3px solid transparent}
+.pl.turn{border-color:var(--orange)}.pl .n{font-weight:800;font-family:'Nunito',Arial}.pl small{display:block;color:#5a6580}
+.zone{border-radius:16px;padding:8px 10px;margin:10px 0}
+.zone.tab{background:#E8F3F1;border:3px solid var(--teal)}.zone.mh{background:#FFF1DE;border:3px solid var(--orange)}
+.zt{font-family:'Nunito',Arial;font-weight:800;font-size:18px;text-align:center}.zt small{display:block;font-family:'Nunito Sans',Arial;font-weight:400;font-size:13px;color:#445}
+.zone.tab .zt{color:#2F7A72}.zone.mh .zt{color:#B85A0C}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:8px 0;min-height:60px}
+.card{width:122px;height:168px;border-radius:14px;border:4px solid;position:relative;padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;user-select:none}
+.card .r{font-family:'Nunito',Arial;font-weight:800;font-size:20px;line-height:1}.card .s{font-size:22px;line-height:1}
+.card .k{text-align:center;font-family:'Nunito',Arial;font-weight:800;font-size:14px;line-height:1.1}
+.card .big{text-align:center;font-size:36px;line-height:1}
+.badge{text-align:center;font-size:12px;font-weight:800;border-radius:8px;padding:2px 4px;background:#fff;color:var(--navy)}
+.badge.good{background:var(--teal);color:#fff}.badge.low{background:#E0E4EF;color:#556}
+.hand{padding-top:14px}.hand .card{cursor:pointer}.hand .card.sel{outline:5px solid var(--yellow);transform:translateY(-10px)}
+.back{width:122px;height:168px;border-radius:14px;border:4px solid var(--navy);background:repeating-linear-gradient(45deg,#1F2A44,#1F2A44 8px,#2c3a5e 8px,#2c3a5e 16px);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;text-align:center;font-size:14px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:140px;text-align:center}
+.pc.win .card{box-shadow:0 0 0 6px var(--yellow)}.pc.lose{opacity:.7}
+.banner{background:var(--navy);color:var(--cream);border-radius:14px;padding:12px 16px;font-weight:700;font-size:17px;text-align:center;margin:8px 0;min-height:48px;display:flex;align-items:center;justify-content:center}
+.banner.you{background:var(--orange);color:var(--navy)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0;min-height:44px}
+.coach{background:#E8F3F1;border-left:6px solid var(--teal);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px;line-height:1.4}
+.res{background:#FDEFC0;border-radius:12px;padding:10px 12px;margin:8px 0}
+#log{height:240px;overflow:auto;font-size:14px;line-height:1.35}#log p{margin:0 0 4px}
+.leg div{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px}.leg .sy{font-size:26px;width:30px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bars"><i style="background:var(--orange)"></i><i style="background:var(--red)"></i><i style="background:var(--teal)"></i><i style="background:var(--yellow)"></i></div>
+<header>
+  <div><h1>Full Équipe</h1><div class="sub">Version simple · le jeu des bonnes postures</div></div>
+  <div class="opts">
+    <label>Mode <select id="mode"><option value="classic">Classique (on pioche)</option><option value="team">Grande équipe (jusqu'à 13, 4 cartes toutes posées)</option></select></label>
+    <label>Joueurs humains <select id="nhum"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></label>
+    <label>Ordinateur <select id="nbots"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+    <label>Cartes en main <select id="hsize"><option selected>3</option><option>4</option><option>5</option></select></label>
+    <label>Manches <select id="nrounds"><option>4</option><option selected>6</option><option>8</option></select></label>
+    <button id="start">Nouvelle partie</button>
+  </div>
+</header>
+<main>
+<section>
+  <div class="panel" style="background:#E8F3F1;border-left:6px solid var(--teal)"><div style="font-size:17px;line-height:1.5"><b>🎯 Le but du jeu :</b> débattre ensemble. Chacun défend sa carte comme étant <b>la mieux adaptée à la problématique</b> ; on confronte les arguments jusqu'à ce que <b>l'équipe se mette d'accord collectivement</b>. Le jeu sert à créer du lien entre les personnes pour qu'elles deviennent <b>plus productives ensemble</b>. Les points ne servent qu'à lancer la discussion.</div></div>
+  <div class="panel"><h3 style="margin-bottom:6px">Comment jouer ? (4 règles)</h3>
+    <div class="how">
+      <div><b>① Un problème</b>Une carte problème apparaît, puis chacun devine la <strong>posture idéale</strong> pour le traiter.</div>
+      <div><b>② Votre carte</b><span id="rule2">Choisissez <strong>une</strong> carte solution de votre main et jouez-la. Vous piochez pour revenir à votre nombre de cartes.</span></div>
+      <div><b>③ Les points</b>Une fois les cartes révélées : bonne posture = le <strong>chiffre</strong> de la carte, autre posture = <strong>moitié</strong>.</div>
+      <div><b>④ La victoire</b>La meilleure carte gagne le problème. <strong>Le plus de problèmes gagnés</strong> remporte la partie.</div>
+    </div>
+  </div>
+  <div id="probBox"></div>
+  <div class="coach" id="coach"><b>Bienvenue !</b> Choisissez le nombre de joueurs, puis « Nouvelle partie ». Plusieurs humains : on se passe l'écran, chacun voit sa main à son tour.</div>
+  <div class="players" id="players"></div>
+  <div class="zone tab"><div class="zt">🟩 LE TAPIS · cartes jouées<small>Toutes les cartes sont révélées en même temps, une fois que tout le monde a choisi.</small></div><div class="row" id="table"></div></div>
+  <div class="banner" id="msg">Cliquez sur « Nouvelle partie ».</div>
+  <div class="actions" id="actions"></div>
+  <div class="zone mh"><div class="zt">🟧 VOTRE MAIN · cartes cachées<small id="handsub">Choisissez la carte qui vous semble la <b>mieux adaptée au problème</b>. Il n'y a pas de bonne réponse affichée : c'est votre avis qui compte.</small></div><div class="row hand" id="hand"></div></div>
+  <div id="results"></div>
+</section>
+<aside>
+  <div class="panel leg"><h3 style="margin-bottom:8px">Les 4 postures</h3>
+    <div><span class="sy" style="color:#BC3A2A">♠</span><span><b>Leader</b><br>décide, cadre, tranche</span></div>
+    <div><span class="sy" style="color:#2F7A72">♥</span><span><b>Coach</b><br>écoute, accompagne, fait grandir</span></div>
+    <div><span class="sy" style="color:#1F2A44">♣</span><span><b>Pilote</b><br>organise, planifie, mesure</span></div>
+    <div><span class="sy" style="color:#B85A0C">♦</span><span><b>Agile</b><br>s'adapte, teste, ajuste</span></div>
+    <div style="font-size:12px;display:block;margin-top:4px">Le chiffre d'une carte (2 à 10, V=11, D=12, R=13, As=14) mesure à quel point vous maîtrisez cet outil.</div>
+  </div>
+  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Journal</h3><button class="alt" id="copylog" style="padding:6px 10px;font-size:13px">Copier le journal</button></div><div id="log"></div><textarea id="logtxt" readonly style="display:none;width:100%;height:140px;margin-top:8px;font-size:12px"></textarea><div id="copymsg" style="font-size:12px;margin-top:4px"></div></div>
+</aside>
+</main>
+<script>
+const DATA={"KW": {"♠": ["Ordre direct", "Consigne", "Réunion", "Priorités", "Décision", "Objectifs SMART", "Délégation", "Arbitrage", "Vision partagée", "Engagement", "Cap collectif", "Gouvernance", "Raison d’être"], "♥": ["Écoute", "Feedback", "Reformulation", "Question ouverte", "Encouragement", "Reconnaissance", "Tutorat", "Coaching individuel", "Appreciative inquiry", "Intelligence émotionnelle", "Culture client", "Confiance", "Talent révélé"], "♣": ["To-do liste", "Planning", "Budget", "Tableau de bord", "Indicateurs", "Reporting KPI", "Garde-fous juridiques", "Plan de charge", "Anticipation des risques", "Grille de critères", "Pilotage de la performance", "GPEC", "Amélioration continue"], "♦": ["Improvisation", "Essai", "Ajustement", "Test rapide", "Itération", "Plan B", "Rétrospective", "Prototype", "Co-construction", "Pivot", "Innovation", "Adaptation au changement", "Agilité collective"]}, "P1": {"Situation": [["Recrutement", "Un poste s’ouvre et il faut choisir la bonne personne."], ["Conflit d’équipe", "Deux collègues s’opposent et le climat se tend."], ["Départ d’un expert", "Une compétence clé quitte le projet."], ["Nouvel arrivant", "Un talent rejoint l’équipe et doit s’intégrer."], ["Réunion de lancement", "Le projet démarre et chacun doit trouver sa place."], ["Montée en compétences", "Un collaborateur doit grandir pour tenir son rôle."], ["Changement de planning", "Le calendrier bouge et tout doit se réorganiser."], ["Bilan de fin de mission", "Il faut comparer les objectifs et les résultats."]], "Contrainte": [["Budget serré", "Les ressources financières sont limitées."], ["Délai court", "Il faut décider et livrer vite."], ["Équipe réduite", "Il manque des bras pour tout faire."], ["Cadre juridique", "Une règle de droit encadre la décision."], ["Promesse aux habitants", "Un engagement a déjà été pris devant eux."], ["Charge de travail", "L’équipe est déjà au maximum."], ["Information incomplète", "On doit décider sans tout savoir."], ["Pression médiatique", "Le projet est très exposé."]], "Acteur": [["Habitants", "Les futurs habitants du village sont concernés."], ["Élus et métropole", "Les élus attendent des résultats."], ["Partenaires", "Les partenaires du projet sont impliqués."], ["Équipe projet", "Les cinq pôles du projet sont au centre."], ["Nouvelle recrue", "Un nouveau talent est directement concerné."], ["Direction", "Le comité de pilotage doit trancher."], ["Prestataires", "Les entreprises et bureaux d’études interviennent."], ["Financeurs", "Banques et investisseurs suivent le projet."]], "Enjeu": [["Motivation", "Garder l’envie de chacun intacte."], ["Culture client", "Rester centré sur les futurs habitants."], ["Compétences", "Faire monter chacun en niveau."], ["Objectifs réalistes", "Fixer des cibles atteignables."], ["Coopération", "Faire travailler les pôles ensemble."], ["Équité", "Traiter chacun de façon juste."], ["Autonomie", "Laisser chacun décider à son niveau."], ["Confiance", "Bâtir une équipe qui se fait confiance."]]}};
+const KW=DATA.KW,P1=DATA.P1;
+const SUITS={'♠':{n:'Leader',bd:'#BC3A2A',tint:'#F6D5CF',ink:'#BC3A2A',d:'décider et cadrer'},'♥':{n:'Coach',bd:'#4A9D94',tint:'#D3EBE7',ink:'#2F7A72',d:'écouter et accompagner'},'♣':{n:'Pilote',bd:'#1F2A44',tint:'#E0E4EF',ink:'#1F2A44',d:'organiser et mesurer'},'♦':{n:'Agile',bd:'#F08C2E',tint:'#FDE3C8',ink:'#B85A0C',d:'s’adapter et tester'}};
+const FAMCOL={'Situation':['#FDE3C8','#B85A0C'],'Contrainte':['#F6D5CF','#BC3A2A'],'Enjeu':['#D3EBE7','#2F7A72'],'Acteur':['#E0E4EF','#1F2A44']};
+const PMAP={Situation:['♣','♥','♦','♥','♠','♦','♦','♣'],Contrainte:['♣','♠','♠','♣','♠','♣','♦','♠'],Acteur:['♥','♠','♦','♦','♥','♠','♣','♣'],Enjeu:['♥','♥','♥','♠','♦','♣','♦','♥']};
+const RL=['2','3','4','5','6','7','8','9','10','V','D','R','As'];
+const NAMES=['Camille','Noé','Inès','Yanis','Léa','Hugo','Manon','Théo','Sarah','Lucas','Jade','Adam'];
+const AUTO=new URLSearchParams(location.search).has('auto');
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,AUTO?0:ms));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const kwOf=c=>KW[c.s][c.v-2],rl=c=>RL[c.v-2];
+function score(c,pr){return c.s===pr.suit?c.v:Math.floor(c.v/2)}
+function cardHTML(c,extra='',badge=''){const S=SUITS[c.s];return `<div class="card ${extra}" data-id="${c.id}" style="border-color:${S.bd};background:${S.tint};color:${S.ink}"><div><span class="r">${rl(c)}</span> <span class="s">${c.s}</span></div><div class="big">${c.s}</div><div class="k">${kwOf(c)}</div>${badge}</div>`}
+let G=null;
+function log(t){const p=document.createElement('p');p.innerHTML=t;$('log').appendChild(p);$('log').scrollTop=1e9}
+function setMsg(t,you){$('msg').textContent=t;$('msg').className='banner'+(you?' you':'')}
+function coach(t){$('coach').innerHTML=t}
+function actionsUI(btns){const a=$('actions');a.innerHTML='';return new Promise(res=>{btns.forEach(([t,cls,val])=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=()=>{a.innerHTML='';res(val)};a.appendChild(b)});if(!btns.length)res(null)})}
+async function ack(l){if(AUTO)return;await actionsUI([[l||'Continuer','ok',1]])}
+const TEAM=()=>$('mode').value==='team';
+function applyMode(){
+  const tm=TEAM();$('hsize').disabled=tm;$('nrounds').disabled=tm;
+  if(tm){$('hsize').value='4';$('nrounds').value='4';if(+$('nhum').value+ +$('nbots').value<13){$('nhum').value='2';$('nbots').value='11'}}
+  else{$('hsize').value='3';$('nrounds').value='6';$('nhum').value='1';$('nbots').value='1'}
+  $('rule2').innerHTML=tm?'Choisissez <strong>une</strong> carte solution de votre main et jouez-la. Vous avez 4 cartes et <strong>vous les posez toutes</strong>, une par manche : pas de pioche.':'Choisissez <strong>une</strong> carte solution de votre main et jouez-la. Vous piochez pour revenir à votre nombre de cartes.';
+}
+function newGame(){
+  const nh=+$('nhum').value,nb=+$('nbots').value;
+  const pl=[...Array(nh)].map((_,i)=>({name:nh===1?'Vous':'Joueur '+(i+1),human:true})).concat(NAMES.slice(0,nb).map(n=>({name:n,human:false})));
+  const probs=[];for(const f of Object.keys(P1))P1[f].forEach(([k,d],i)=>probs.push({fam:f,k,d,suit:PMAP[f][i]}));
+  G={players:pl.map(p=>({...p,hand:[],won:[],pts:0,pick:null})),deck:shuffle(Object.keys(SUITS).flatMap(s=>Array.from({length:13},(_,i)=>({s,v:i+2,id:s+(i+2)})))),discard:[],hs:TEAM()?4:+$('hsize').value,refill:!TEAM(),pdeck:shuffle(probs),manche:0,total:TEAM()?4:+$('nrounds').value,view:nh===1?0:null,nHum:nh,prob:null,sel:null,handClick:null,token:Math.random()};
+  $('log').innerHTML='';$('results').innerHTML='';return G;
+}
+function draw(){if(!G.deck.length){G.deck=shuffle(G.discard);G.discard=[]}return G.deck.pop()}
+function render(){
+  if(!G)return;
+  $('players').innerHTML=G.players.map((p,i)=>`<div class="pl ${G.turn===i?'turn':''}"><div class="n">${p.name}${p.human&&G.nHum>1?' 👤':''}</div><small>${p.won.length} problème(s) gagné(s)</small><small>${p.pts} points cumulés</small>${p.pick?'<small>✅ a joué</small>':''}</div>`).join('');
+  renderHand();
+}
+function renderHand(){
+  const h=$('hand');const me=G.view!=null?G.players[G.view]:null;
+  if(!me||!G.prob){h.innerHTML=G.nHum>1&&G.prob&&!G.revealed?'<div class="back">Main cachée</div>':'';return}
+  h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel===c.id?'sel':'')).join('');
+  h.querySelectorAll('.card').forEach(el=>el.onclick=()=>{if(G.handClick)G.handClick(el.dataset.id)});
+}
+function showProb(){
+  const pr=G.prob,[bg,ink]=FAMCOL[pr.fam],S=SUITS[pr.suit];
+  $('probBox').innerHTML=`<div class="prob" style="background:${bg}"><div><div class="fam" style="color:${ink}">Manche ${G.manche}/${G.total} · ${pr.fam}</div><div class="kw" style="color:${ink}">${pr.k}</div><div class="ds">${pr.d}</div></div>${G.revealed?`<div class="ideal"><div class="sy" style="color:${S.ink}">${pr.suit}</div><b style="color:${S.ink}">Posture idéale : ${S.n}</b><small>Il faut ${S.d}</small></div>`:`<div class="ideal"><div class="sy">❓</div><b>Quelle posture ?</b><small>À vous de juger. Réponse après les cartes jouées.</small></div>`}</div>`;
+}
+async function cover(i){
+  const p=G.players[i];if(AUTO||G.nHum<2){G.view=i;return}
+  G.view=null;G.turn=i;render();setMsg(`À ${p.name} de jouer. Les autres : détournez les yeux !`,true);
+  await actionsUI([[`Je suis ${p.name} : voir ma main`,'ok',1]]);G.view=i;render();
+}
+function botPick(p){
+  const pr=G.prob;const sc=p.hand.map(c=>({c,s:score(c,pr)})).sort((a,b)=>b.s-a.s);
+  const good=sc.filter(x=>x.c.s===pr.suit);
+  if(good.length)return (Math.random()<.65?good[0]:good[good.length-1]).c;
+  return (Math.random()<.75?sc[sc.length-1]:sc[0]).c;
+}
+async function humanPick(i){
+  const p=G.players[i];G.sel=null;
+  return new Promise(res=>{
+    const upd=()=>{
+      renderHand();const a=$('actions');a.innerHTML='';
+      if(G.sel){const c=p.hand.find(x=>x.id===G.sel);const b=document.createElement('button');b.className='go';b.textContent=`Jouer « ${kwOf(c)} »`;b.onclick=()=>{G.handClick=null;a.innerHTML='';res(c)};a.appendChild(b)}
+    };
+    G.handClick=id=>{G.sel=G.sel===id?null:id;upd()};
+    setMsg(`${p.name} : cliquez sur UNE carte de votre main, puis sur « Jouer ».`,true);upd();
+  });
+}
+const GLOSS={'Ordre direct':'donne une instruction claire et immédiate','Consigne':'cadre précisément ce qu’on attend de chacun','Réunion':'rassemble l’équipe pour décider ensemble','Priorités':'classe ce qui compte en premier','Décision':'tranche et débloque la situation','Objectifs SMART':'fixe des cibles précises, mesurables et réalistes','Délégation':'confie une mission à la bonne personne','Arbitrage':'choisit entre des options qui s’opposent','Vision partagée':'donne un horizon commun à l’équipe','Engagement':'lie l’équipe à une promesse tenue','Cap collectif':'oriente tout le monde dans la même direction','Gouvernance':'installe des règles de décision claires','Raison d’être':'rappelle pourquoi le projet existe',
+'Écoute':'permet de comprendre le point de vue de chacun','Feedback':'dit ce qui va bien et ce qui peut progresser','Reformulation':'vérifie que chacun s’est bien compris','Question ouverte':'fait réfléchir plutôt que dicter','Encouragement':'redonne de l’énergie à l’équipe','Reconnaissance':'valorise le travail accompli','Tutorat':'associe un novice à un expérimenté','Coaching individuel':'accompagne une personne vers sa progression','Appreciative inquiry':'s’appuie sur ce qui marche déjà','Intelligence émotionnelle':'tient compte des émotions en jeu','Culture client':'garde en tête les attentes des futurs habitants','Confiance':'permet à chacun de s’appuyer sur les autres','Talent révélé':'met en lumière une compétence cachée',
+'To-do liste':'transforme le problème en actions concrètes','Planning':'organise le travail dans le temps','Budget':'cadre les ressources financières','Tableau de bord':'donne une vue d’ensemble de l’avancement','Indicateurs':'mesure l’avancement avec des chiffres','Reporting KPI':'rend compte des résultats clés','Garde-fous juridiques':'sécurise la décision au regard du droit','Plan de charge':'répartit le travail selon la capacité de chacun','Anticipation des risques':'prévoit ce qui peut mal tourner','Grille de critères':'compare les options de façon objective','Pilotage de la performance':'suit et ajuste les résultats','GPEC':'anticipe les besoins en compétences','Amélioration continue':'corrige un peu à chaque cycle',
+'Improvisation':'réagit vite face à l’imprévu','Essai':'teste une idée sans attendre','Ajustement':'corrige la trajectoire en cours de route','Test rapide':'vérifie vite si une idée tient','Itération':'avance par petites versions successives','Plan B':'prévoit une alternative','Rétrospective':'tire les leçons de ce qui s’est passé','Prototype':'rend l’idée concrète avant de s’engager','Co-construction':'construit la solution avec les personnes concernées','Pivot':'change de direction quand il le faut','Innovation':'invente une nouvelle façon de faire','Adaptation au changement':'s’ajuste quand le contexte évolue','Agilité collective':'fait avancer toute l’équipe d’un même mouvement'};
+const lc=s=>s.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase());
+function explain(w,second,pr,S){
+  const c=w.p.pick,kw=kwOf(c),g=GLOSS[kw]||'apporte une réponse concrète';
+  const vs=second?` (${w.sc} pts contre ${second.sc})`:` (${w.sc} pts)`;
+  if(w.ideal)return `« ${kw} » gagne parce qu’elle ${g} : c’est exactement ce qu’il faut face à « ${pr.k} » (${lc(pr.d)}), et la posture ${S.n} ${pr.suit} est la plus adaptée ; sa valeur la rend aussi la plus forte${vs}.`;
+  return `« ${kw} » gagne parce qu’elle ${g}, ce qui aide face à « ${pr.k} » (${lc(pr.d)}) ; la posture idéale était ${S.n} ${pr.suit}, mais aucune carte mieux adaptée n’a fait plus de points${vs}.`;
+}
+async function playManche(){
+  G.manche++;G.prob=G.pdeck.pop();G.revealed=false;G.players.forEach(p=>p.pick=null);G.sel=null;
+  $('table').innerHTML='';$('results').innerHTML='';showProb();
+  const S=SUITS[G.prob.suit];
+  coach(`<b>Manche ${G.manche}/${G.total}.</b> Le problème : <b>${G.prob.k}</b> (${G.prob.d}). Choisissez la carte qui vous semble <b>la mieux adaptée</b> selon <b>votre avis</b> : quelle posture faut-il (Leader, Coach, Pilote ou Agile) ? La bonne posture sera révélée une fois toutes les cartes jouées.`);
+  if(G.manche===1&&!G.refill)coach('<b>Grande équipe :</b> '+G.players.length+' joueurs, 4 cartes chacun, toutes à poser en 4 manches. Pas de pioche : planifiez quand jouer vos grosses cartes ! '+$('coach').innerHTML);
+  log(`<b>Manche ${G.manche}</b> : ${G.prob.k}.`);
+  G.view=G.nHum===1?0:null;render();
+  for(let i=0;i<G.players.length;i++){
+    const p=G.players[i];
+    if(p.human&&!AUTO){await cover(i);G.turn=i;render();p.pick=await humanPick(i);if(G.nHum>1)G.view=null;}
+    else if(p.human){p.pick=p.hand[Math.floor(Math.random()*p.hand.length)]}
+    else{G.turn=i;setMsg(`${p.name} réfléchit…`);render();await sleep(G.players.length>6?120:700);p.pick=botPick(p)}
+    p.hand=p.hand.filter(c=>c!==p.pick);G.discard.push(p.pick);
+    G.turn=-1;
+    $('table').innerHTML=G.players.filter(x=>x.pick).map(x=>`<div class="pc"><div class="back">${x.name}<br>a joué</div></div>`).join('');render();
+  }
+  // reveal
+  G.revealed=true;G.view=null;G.turn=-1;showProb();log(`Posture idéale : ${S.n} ${G.prob.suit}.`);
+  const res=G.players.map(p=>({p,sc:score(p.pick,G.prob),ideal:p.pick.s===G.prob.suit})).sort((a,b)=>b.sc-a.sc||b.p.pick.v-a.p.pick.v);
+  let winner=res[0];if(res[1]&&res[1].sc===winner.sc&&res[1].p.pick.v===winner.p.pick.v)winner=null;
+  res.forEach(r=>r.p.pts+=r.sc);
+  if(winner)winner.p.won.push(G.prob);
+  $('table').innerHTML=res.map(r=>`<div class="pc ${winner&&r===winner?'win':'lose'}"><b>${r.p.name}</b>${cardHTML(r.p.pick,'',`<div class="badge ${r.ideal?'good':'low'}">${r.ideal?'✔ posture idéale':'hors posture'} · ${r.sc} pts</div>`)}</div>`).join('');
+  let txt;
+  if(winner){const w=winner;const c=w.p.pick;
+    txt=`<b>${w.p.name}</b> gagne « ${G.prob.k} » avec « ${kwOf(c)} » (${w.sc} pts).`;
+    const second=res[1];txt+=`<div style="margin-top:8px;font-size:17px;line-height:1.45">💬 ${explain(w,second,G.prob,S)}</div>`;
+    if(w.p.human&&!AUTO)txt+=`<br>🎤 <b>Le débat !</b> <b>${w.p.name}</b>, expliquez en 20 secondes pourquoi « <b>${kwOf(c)}</b> » est la mieux adaptée à « ${G.prob.k} ». Les autres : êtes-vous d'accord, ou votre carte était-elle meilleure ? Mettez-vous d'accord avant de continuer.`;
+    log(`${w.p.name} gagne avec ${kwOf(c)} (${w.sc} pts) : ${explain(w,second,G.prob,S).replace(/<[^>]*>/g,'')}`);
+  }else{txt='Égalité parfaite : personne ne remporte ce problème.';log('Égalité, problème non remporté.')}
+  $('results').innerHTML=`<div class="res">${txt}</div>`;render();setMsg('Résultat de la manche.');
+  coach(`<b>Résultat.</b> Toutes les cartes sont révélées. Une carte de la bonne posture compte pour son chiffre entier, les autres pour la moitié.`);
+  if(G.refill)G.players.forEach(p=>{while(p.hand.length<G.hs)p.hand.push(draw())});
+}
+function finalScore(){
+  const rk=[...G.players].sort((a,b)=>b.won.length-a.won.length||b.pts-a.pts);
+  $('table').innerHTML='';$('probBox').innerHTML='';
+  $('results').innerHTML=`<div class="res"><h3>Partie terminée</h3><p style="margin:6px 0"><b>${rk[0].name}</b> gagne avec ${rk[0].won.length} problème(s) résolu(s).</p>${rk.map((p,i)=>`<div>${i+1}. <b>${p.name}</b> : ${p.won.length} problème(s) · ${p.pts} points<br><span style="font-size:13px;color:#556">${p.won.map(x=>x.k).join(', ')||'—'}</span></div>`).join('')}</div>`;
+  $('actions').innerHTML='';G.prob=null;render();setMsg('Partie terminée.');coach('<b>Fin de partie.</b> Cliquez « Nouvelle partie » pour rejouer.');
+}
+async function run(){
+  const nh=+$('nhum').value,nb=+$('nbots').value;if(nh+nb<2){alert('Il faut au moins 2 joueurs.');return}
+  if(TEAM()&&nh+nb>13){alert('Grande équipe : 13 joueurs maximum (13 × 4 = 52 cartes).');return}
+  if(!TEAM()&&nh+nb>6){alert('Mode classique : 6 joueurs maximum. Passez en « Grande équipe » pour jouer jusqu\'à 13.');return}
+  const g=newGame();$('start').disabled=true;
+  g.players.forEach(p=>{for(let k=0;k<g.hs;k++)p.hand.push(draw())});
+  for(let m=0;m<g.total;m++){
+    if(g.token!==G.token)return;
+    await playManche();
+    if(m<g.total-1)await ack('Manche suivante');
+  }
+  finalScore();$('start').disabled=false;window.__done=true;
+}
+$('copylog').onclick=async()=>{
+  const txt='JOURNAL FULL ÉQUIPE (version simple)\n'+[...$('log').querySelectorAll('p')].map(p=>p.innerText).join('\n')+'\n\n'+$('results').innerText.trim();
+  const ta=$('logtxt');let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(ok){$('copymsg').textContent='Journal copié. Collez-le dans la conversation.';ta.style.display='none'}
+  else{ta.value=txt;ta.style.display='block';ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}$('copymsg').textContent=ok?'Journal copié.':'Texte sélectionné ci-dessus : Ctrl+C (ou appui long, Copier).'}
+};
+$('mode').onchange=applyMode;
+$('start').onclick=()=>{if(G)G.token=0;$('actions').innerHTML='';run()};
+if(AUTO){window.__run=run;run()}
+</script>
+</body>
+</html>
